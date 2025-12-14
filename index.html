@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Post Creator — Desafio Fetch</title>
+		<style>
+			/* Reset simples */
+			*{box-sizing:border-box}
+			body{
+				font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;
+				line-height:1.4;
+				margin:0;
+				padding:0;
+				background:#e9ebee;
+				color:#1c1e21;
+			}
+			main{
+				max-width:500px;
+				margin:40px auto 0 auto;
+				background:#fff;
+				padding:0 0 24px 0;
+				border-radius:10px;
+				box-shadow:0 2px 12px rgba(0,0,0,.10);
+				border:1px solid #dddfe2;
+			}
+			.fb-header{
+				background:#1877f2;
+				color:#fff;
+				border-radius:10px 10px 0 0;
+				padding:18px 24px 12px 24px;
+				display:flex;
+				align-items:center;
+				gap:12px;
+			}
+			.fb-avatar{
+				width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:#1877f2;border:2px solid #fff;box-shadow:0 1px 4px #0001;
+			}
+			.fb-title{
+				font-size:1.2rem;font-weight:600;margin:0;
+			}
+			form{
+				display:flex;
+				flex-direction:column;
+				gap:10px;
+				padding:18px 24px 10px 24px;
+				background:#f0f2f5;
+				border-radius:0 0 10px 10px;
+				border-bottom:1px solid #e4e6eb;
+			}
+			label{font-weight:600;font-size:.95rem;margin-bottom:2px;}
+			input[type="text"],textarea{
+				width:100%;
+				padding:12px 14px;
+				border:1px solid #ccd0d5;
+				border-radius:22px;
+				font-size:1rem;
+				background:#fff;
+				margin-bottom:2px;
+				transition:border .2s;
+			}
+			input[type="text"]:focus,textarea:focus{
+				outline:none;
+				border-color:#1877f2;
+				background:#f7fafd;
+			}
+			textarea{
+				min-height:80px;
+				resize:vertical;
+				border-radius:16px;
+			}
+			.controls{
+				display:flex;gap:8px;align-items:center;margin-top:2px;
+			}
+			button{
+				background:#1877f2;
+				color:#fff;
+				border:none;
+				padding:10px 22px;
+				border-radius:22px;
+				font-weight:600;
+				font-size:1rem;
+				cursor:pointer;
+				box-shadow:0 1px 2px #0001;
+				transition:background .2s;
+			}
+			button:hover:not(:disabled){background:#165cdb;}
+			button:disabled{opacity:.6;cursor:not-allowed}
+			.meta{font-size:.85rem;color:#6b7280}
+			.sr-only{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+			.render-area{
+				margin:24px 24px 0 24px;
+				padding:18px 18px 10px 18px;
+				border-radius:10px;
+				background:#fff;
+				border:1px solid #e4e6eb;
+				box-shadow:0 1px 4px #0001;
+				min-height:80px;
+			}
+			.fb-post{
+				display:flex;align-items:flex-start;gap:12px;
+			}
+			.fb-post-avatar{
+				width:40px;height:40px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:#1877f2;margin-top:2px;
+			}
+			.fb-post-content{
+				flex:1;
+			}
+			#renderizador-titulo{
+				font-size:1.08rem;
+				font-weight:600;
+				margin:0 0 2px 0;
+				color:#050505;
+			}
+			#renderizador-conteudo{
+				margin:0 0 4px 0;
+				color:#1c1e21;
+			}
+			#renderizador-id{
+				font-size:.85rem;color:#65676b;margin:0;
+			}
+			footer{margin-top:18px;font-size:.85rem;color:#6b7280;text-align:center;}
+		</style>
+	</head>
+	<body>
+		<main>
+			<div class="fb-header">
+				<div class="fb-avatar" aria-hidden="true">A</div>
+				<div>
+					<h1 class="fb-title">Criar publicação</h1>
+					<div class="meta">Simulação de post estilo Facebook</div>
+				</div>
+			</div>
+
+			<form id="post-form" autocomplete="off">
+				<label for="titulo">Título</label>
+				<input id="titulo" name="titulo" type="text" required placeholder="No que você está pensando?" autocomplete="off" />
+
+				<label for="conteudo">Conteúdo</label>
+				<textarea id="conteudo" name="conteudo" required placeholder="Escreva algo para compartilhar..." autocomplete="off"></textarea>
+
+				<div class="controls">
+					<button id="enviar" type="submit">Publicar</button>
+					<div class="meta" id="status" aria-live="polite"></div>
+				</div>
+			</form>
+
+			<section aria-labelledby="resultado-title" class="render-area">
+				<h2 id="resultado-title" class="sr-only">Resultado do POST</h2>
+				<div class="fb-post">
+					<div class="fb-post-avatar" aria-hidden="true">A</div>
+					<div class="fb-post-content">
+						<h3 id="renderizador-titulo">—</h3>
+						<p id="renderizador-conteudo">Nenhum conteúdo postado ainda.</p>
+						<p class="meta" id="renderizador-id"></p>
+					</div>
+				</div>
+			</section>
+
+			<footer>
+				<p>Usamos <a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">jsonplaceholder</a> para simular a API (POST em /posts).</p>
+			</footer>
+		</main>
+
+		<script>
+			// Seletores essenciais (requisito 2.1)
+			const form = document.querySelector('#post-form');
+			const titulo = document.querySelector('#titulo');
+			const conteudo = document.querySelector('#conteudo');
+
+			// Seletores para renderização (requisito 2.3)
+			const tituloRenderizar = document.querySelector('#renderizador-titulo');
+			const conteudoRenderizar = document.querySelector('#renderizador-conteudo');
+			const idRenderizar = document.querySelector('#renderizador-id');
+			const status = document.querySelector('#status');
+			const botaoEnviar = document.querySelector('#enviar');
+
+			// Evento de submit (requisito 2.2 + 2.3)
+			form.addEventListener('submit', function (e) {
+				e.preventDefault(); // prevenir comportamento padrão
+
+				// Monta o objeto conforme especificação (requisito 2.4.1)
+				const data = {
+					title: titulo.value,
+					body: conteudo.value,
+					userId: 1
+				};
+
+				// Feedback ao usuário
+				status.textContent = 'Enviando...';
+				botaoEnviar.disabled = true;
+
+				// Config do fetch
+				fetch('https://jsonplaceholder.typicode.com/posts', {
+					method: 'POST',
+					headers: {'Content-type': 'application/json; charset=UTF-8'},
+					body: JSON.stringify(data)
+				})
+				.then(response => response.json()) // segundo then: magia — recebemos o corpo JSON da resposta
+				.then(respData => {
+					// Renderização conforme solicitado
+					tituloRenderizar.innerText = respData.title || '—';
+					conteudoRenderizar.innerText = respData.body || '—';
+					idRenderizar.innerText = respData.id ? `ID: ${respData.id}` : '';
+
+					// Atualiza status
+					status.textContent = 'Post enviado com sucesso!';
+
+					// opção: limpar inputs
+					form.reset();
+				})
+				.catch(err => {
+					console.error('Erro no POST:', err);
+					status.textContent = 'Ocorreu um erro ao enviar. Tente novamente.';
+				})
+				.finally(() => {
+					botaoEnviar.disabled = false;
+					// remove status depois de 5s
+					setTimeout(()=>{ if(status.textContent.startsWith('Post')) status.textContent = '' }, 5000);
+				});
+			});
+		</script>
+	</body>
+</html>
